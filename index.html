@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Printery Job Tracker</title>
+
+<!-- PWA manifest (enables "Install app" on Android/Chrome) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4fd8">
+
+<!-- iOS: makes "Add to Home Screen" open full-screen with no Safari chrome -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Job Tracker">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #1f4fd8;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .splash {
+    text-align: center;
+    color: #ffffff;
+    padding: 24px;
+  }
+  .splash img {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  .splash h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 18px 0 6px;
+  }
+  .splash p {
+    font-size: 13px;
+    opacity: 0.8;
+    margin: 0;
+  }
+  .spinner {
+    margin: 22px auto 0;
+    width: 28px;
+    height: 28px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  noscript a {
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+  <div class="splash">
+    <img src="icons/icon-192.png" alt="Job Tracker">
+    <h1>Printery Job Tracker</h1>
+    <p>Opening&hellip;</p>
+    <div class="spinner"></div>
+  </div>
+
+  <noscript>
+    JavaScript is required.
+    <a href="https://script.google.com/macros/s/AKfycbws4b-pUksbXT3cmRdLtiP45pvUesJtN5PPMqoaVXQi1-8hjN5rDznn8EWV-CbRueZIFw/exec">
+      Open Job Tracker
+    </a>
+  </noscript>
+
+<script>
+  // ---- Configuration ----
+  // This is the only line you'd ever need to change (e.g. if you create a
+  // brand-new Apps Script deployment with a different /exec URL).
+  var APP_URL = "https://script.google.com/macros/s/AKfycbws4b-pUksbXT3cmRdLtiP45pvUesJtN5PPMqoaVXQi1-8hjN5rDznn8EWV-CbRueZIFw/exec";
+
+  // Register the service worker so Android/Chrome recognize this as an
+  // installable app (this page's own install criteria; it never caches or
+  // interferes with the Apps Script app itself).
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js').catch(function () {});
+  }
+
+  // Brief branded splash, then hand off to the real app. Because this is a
+  // top-level (not iframe) redirect, it stays inside the same full-screen
+  // window once the icon has been added to the home screen.
+  setTimeout(function () {
+    window.location.replace(APP_URL);
+  }, 900);
+</script>
+</body>
+</html>
