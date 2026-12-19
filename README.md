@@ -10,7 +10,7 @@ logic and no data** — it just shows a branded splash screen for a moment,
 then redirects to your real Apps Script app:
 
 ```
-https://script.google.com/macros/s/AKfycbws4b-pUksbXT3cmRdLtiP45pvUesJtN5PPMqoaVXQi1-8hjN5rDznn8EWV-CbRueZIFw/exec
+https://script.google.com/a/macros/printerydubai.com/s/AKfycbws4b-pUksbXT3cmRdLtiP45pvUesJtN5PPMqoaVXQi1-8hjN5rDznn8EWV-CbRueZIFw/exec
 ```
 
 Your actual `Code.gs` / `index.html` app is untouched. This wrapper exists
