@@ -67,14 +67,54 @@
   noscript a {
     color: #ffffff;
   }
+  .btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: #ffffff;
+    color: #1f4fd8;
+  }
+  .btn-outline {
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    margin-left: 8px;
+  }
+  .hint {
+    font-size: 12px;
+    opacity: 0.75;
+    margin-top: 14px;
+    max-width: 260px;
+  }
 </style>
 </head>
 <body>
   <div class="splash">
     <img src="icons/icon-192.png" alt="Job Tracker">
     <h1>Printery Job Tracker</h1>
-    <p>Opening&hellip;</p>
-    <div class="spinner"></div>
+
+    <div id="spinnerWrap">
+      <p>Opening&hellip;</p>
+      <div class="spinner"></div>
+    </div>
+
+    <div id="continueWrap" style="display:none;">
+      <p>Ready when you are.</p>
+      <button type="button" id="continueBtn" class="btn btn-primary">Continue to Job Tracker</button>
+      <button type="button" id="installBtn" class="btn btn-outline" style="display:none;">Install App</button>
+      <p class="hint">
+        First time here? Use your browser's <strong>Install app</strong> /
+        <strong>Add to Home Screen</strong> option now, before continuing, so
+        it stays available as a home-screen icon.
+      </p>
+    </div>
   </div>
 
   <noscript>
@@ -97,12 +137,50 @@
     navigator.serviceWorker.register('service-worker.js').catch(function () {});
   }
 
-  // Brief branded splash, then hand off to the real app. Because this is a
-  // top-level (not iframe) redirect, it stays inside the same full-screen
-  // window once the icon has been added to the home screen.
-  setTimeout(function () {
-    window.location.replace(APP_URL);
-  }, 900);
+  // Capture Chrome/Android's install prompt so we can trigger it from our
+  // own button, instead of relying only on the browser's menu.
+  var deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    var installBtn = document.getElementById('installBtn');
+    if (installBtn) installBtn.style.display = 'inline-block';
+  });
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  }
+
+  if (isStandalone()) {
+    // Already installed and opened from the home-screen icon - this is a
+    // top-level (not iframe) redirect, so it stays full-screen with no
+    // browser chrome once handed off to the real app.
+    setTimeout(function () {
+      window.location.replace(APP_URL);
+    }, 500);
+  } else {
+    // First-time / plain browser tab: deliberately do NOT auto-redirect.
+    // The page must stay put for Chrome/Safari to treat it as installable -
+    // if we navigate away immediately, the browser ends up evaluating
+    // installability of the Apps Script page instead of this one, and
+    // "Install app" fails with "This app cannot be installed."
+    document.getElementById('spinnerWrap').style.display = 'none';
+    document.getElementById('continueWrap').style.display = 'block';
+
+    document.getElementById('continueBtn').addEventListener('click', function () {
+      window.location.replace(APP_URL);
+    });
+
+    document.getElementById('installBtn').addEventListener('click', function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(function () {
+        deferredInstallPrompt = null;
+        document.getElementById('installBtn').style.display = 'none';
+      });
+    });
+  }
 </script>
 </body>
 </html>
