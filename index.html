@@ -25,31 +25,13 @@
     height: 100%;
     background: #1f4fd8;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    overflow: hidden;
   }
   body {
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  #appFrame {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: none;
-    background: #f3f5f8;
-  }
   .splash {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: #1f4fd8;
     text-align: center;
     color: #ffffff;
     padding: 24px;
@@ -114,9 +96,7 @@
 </style>
 </head>
 <body>
-  <iframe id="appFrame" title="Printery Job Tracker"></iframe>
-
-  <div class="splash" id="splashWrap">
+  <div class="splash">
     <img src="icons/icon-192.png" alt="Job Tracker">
     <h1>Printery Job Tracker</h1>
 
@@ -172,43 +152,24 @@
       window.navigator.standalone === true;
   }
 
-  var appFrame = document.getElementById('appFrame');
-  var splashWrap = document.getElementById('splashWrap');
-
-  function openApp() {
-    // Load the real app INSIDE this page via an iframe, instead of
-    // navigating the whole window to it. This is what keeps the installed
-    // app's top-level window on our own origin at all times - Chrome/Safari
-    // only show that "you've left the app" bar (with the site name and a
-    // close button) when the top-level window itself navigates to a
-    // different origin, which an iframe never does. Code.gs's doGet()
-    // already sets XFrameOptionsMode.ALLOWALL, which is what permits this.
-    appFrame.src = APP_URL;
-    appFrame.style.display = 'block';
-    // Keep the splash on top (it has a higher z-index) until the app has
-    // actually finished loading inside the iframe, so there's no blank
-    // flash while Apps Script does its (sometimes slow) first load.
-    appFrame.addEventListener('load', function () {
-      splashWrap.style.display = 'none';
-    });
-  }
-
   if (isStandalone()) {
-    // Already installed and opened from the home-screen icon - go straight
-    // into the app.
-    openApp();
+    // Already installed and opened from the home-screen icon - this is a
+    // top-level (not iframe) redirect, so it stays full-screen with no
+    // browser chrome once handed off to the real app.
+    setTimeout(function () {
+      window.location.replace(APP_URL);
+    }, 500);
   } else {
-    // First-time / plain browser tab: deliberately do NOT auto-open yet.
+    // First-time / plain browser tab: deliberately do NOT auto-redirect.
     // The page must stay put for Chrome/Safari to treat it as installable -
-    // if we load the iframe (or navigate away) immediately, the "Install
-    // app" prompt can fail before the user has had a chance to tap it.
+    // if we navigate away immediately, the browser ends up evaluating
+    // installability of the Apps Script page instead of this one, and
+    // "Install app" fails with "This app cannot be installed."
     document.getElementById('spinnerWrap').style.display = 'none';
     document.getElementById('continueWrap').style.display = 'block';
 
     document.getElementById('continueBtn').addEventListener('click', function () {
-      document.getElementById('continueWrap').style.display = 'none';
-      document.getElementById('spinnerWrap').style.display = 'block';
-      openApp();
+      window.location.replace(APP_URL);
     });
 
     document.getElementById('installBtn').addEventListener('click', function () {
